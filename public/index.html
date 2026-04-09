@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Metamodelo del Lenguaje — PNL</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede9;
+      --text: #1a1a18;
+      --text-secondary: #5a5a56;
+      --text-tertiary: #9a9a94;
+      --border: rgba(0,0,0,0.12);
+      --border-md: rgba(0,0,0,0.22);
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --blue-bg: #E6F1FB;
+      --blue-text: #185FA5;
+      --purple-bg: #EEEDFE;
+      --purple-text: #3C3489;
+      --teal-bg: #E1F5EE;
+      --teal-text: #085041;
+      --coral-bg: #FAECE7;
+      --coral-text: #712B13;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1e1e1c;
+        --bg-secondary: #2a2a28;
+        --bg-tertiary: #323230;
+        --text: #f0efea;
+        --text-secondary: #a8a8a2;
+        --text-tertiary: #6a6a64;
+        --border: rgba(255,255,255,0.1);
+        --border-md: rgba(255,255,255,0.2);
+        --blue-bg: #042C53;
+        --blue-text: #B5D4F4;
+        --purple-bg: #26215C;
+        --purple-text: #CECBF6;
+        --teal-bg: #04342C;
+        --teal-text: #9FE1CB;
+        --coral-bg: #4A1B0C;
+        --coral-text: #F5C4B3;
+      }
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg-tertiary);
+      color: var(--text);
+      min-height: 100vh;
+      font-size: 16px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 2rem 1rem;
+    }
+
+    header { margin-bottom: 2rem; }
+    header h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+    header p { font-size: 14px; color: var(--text-secondary); }
+
+    .nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+      border-bottom: 0.5px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .nav-btn {
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-md);
+      background: transparent;
+      cursor: pointer;
+      font-size: 14px;
+      color: var(--text-secondary);
+      transition: all 0.15s;
+    }
+
+    .nav-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text);
+      border-color: var(--border-md);
+      font-weight: 500;
+    }
+
+    .section { display: none; }
+    .section.visible { display: block; }
+
+    .card {
+      background: var(--bg);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: var(--radius-md);
+      font-weight: 500;
+    }
+    .badge-gen { background: var(--purple-bg); color: var(--purple-text); }
+    .badge-eli { background: var(--teal-bg); color: var(--teal-text); }
+    .badge-dis { background: var(--coral-bg); color: var(--coral-text); }
+
+    .cat-header {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin: 1.5rem 0 8px;
+    }
+
+    .challenge-row {
+      display: flex;
+      gap: 12px;
+      padding: 10px 0;
+      border-bottom: 0.5px solid var(--border);
+    }
+    .challenge-row:last-child { border-bottom: none; }
+
+    .ch-number { font-size: 12px; color: var(--text-tertiary); min-width: 20px; padding-top: 2px; }
+    .ch-name { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .ch-def { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 4px; }
+    .ch-example { font-size: 12px; color: var(--text-tertiary); font-style: italic; }
+    .ch-response { font-size: 12px; color: var(--blue-text); margin-top: 3px; }
+
+    .filter-row { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 5px 12px;
+      border-radius: 999px;
+      border: 0.5px solid var(--border-md);
+      background: transparent;
+      cursor: pointer;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .filter-btn.active {
+      background: var(--bg-secondary);
+      color: var(--text);
+      border-color: var(--border-md);
+    }
+
+    label { font-size: 13px; color: var(--text-secondary); display: block; margin-bottom: 6px; }
+
+    textarea {
+      width: 100%;
+      padding: 12px;
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--bg);
+      resize: vertical;
+      min-height: 100px;
+      line-height: 1.6;
+    }
+    textarea:focus { outline: none; border-color: var(--blue-text); }
+
+    .btn {
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-md);
+      background: var(--bg-secondary);
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      margin-top: 10px;
+      transition: background 0.15s;
+    }
+    .btn:hover { background: var(--bg-tertiary); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-sm {
+      padding: 5px 12px;
+      font-size: 12px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-md);
+      background: transparent;
+      cursor: pointer;
+      color: var(--text-secondary);
+      margin-top: 8px;
+    }
+
+    .score-row { display: flex; gap: 10px; margin-bottom: 1rem; }
+    .score-card {
+      flex: 1;
+      background: var(--bg-secondary);
+      border-radius: var(--radius-md);
+      padding: 10px;
+      text-align: center;
+    }
+    .score-num { font-size: 22px; font-weight: 500; }
+    .score-lbl { font-size: 11px; color: var(--text-tertiary); margin-top: 2px; }
+
+    .patient-card {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .patient-text { font-size: 16px; line-height: 1.7; font-style: italic; }
+
+    .hint-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: var(--blue-bg);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--blue-text);
+      line-height: 1.6;
+      display: none;
+    }
+
+    .response-card {
+      margin-top: 1.25rem;
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.25rem;
+    }
+    .response-label { font-size: 12px; color: var(--text-tertiary); margin-bottom: 8px; }
+    .response-text { font-size: 14px; line-height: 1.75; white-space: pre-wrap; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid var(--border-md);
+      border-top-color: var(--text-secondary);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .micro { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Metamodelo del lenguaje</h1>
+    <p>Práctica de los 12 patrones de violación lingüística — PNL</p>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-btn active" onclick="showSection('guia')">Guía</button>
+    <button class="nav-btn" onclick="showSection('analiza')">Analiza mi texto</button>
+    <button class="nav-btn" onclick="showSection('paciente')">Simular paciente</button>
+  </nav>
+
+  <!-- GUÍA -->
+  <div id="sec-guia" class="section visible">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterCat('all',this)">Todos</button>
+      <button class="filter-btn" onclick="filterCat('generalizacion',this)">Generalización</button>
+      <button class="filter-btn" onclick="filterCat('eliminacion',this)">Eliminación</button>
+      <button class="filter-btn" onclick="filterCat('distorsion',this)">Distorsión</button>
+    </div>
+    <div id="challenge-list"></div>
+  </div>
+
+  <!-- ANALIZA -->
+  <div id="sec-analiza" class="section">
+    <label>Escribe o pega el texto que quieres analizar:</label>
+    <textarea id="analyze-input" placeholder="Ej: Nunca hago nada bien, nadie me quiere y sé que no voy a poder cambiar..."></textarea>
+    <button class="btn" id="analyze-btn" onclick="analyzeText()">Analizar texto</button>
+    <div id="analyze-response"></div>
+  </div>
+
+  <!-- PACIENTE -->
+  <div id="sec-paciente" class="section">
+    <div class="score-row">
+      <div class="score-card"><div class="score-num" id="score-correct">0</div><div class="score-lbl">Correctas</div></div>
+      <div class="score-card"><div class="score-num" id="score-total">0</div><div class="score-lbl">Practicadas</div></div>
+      <div class="score-card"><div class="score-num" id="score-pct">–</div><div class="score-lbl">Precisión</div></div>
+    </div>
+
+    <div class="patient-card">
+      <div class="row-between">
+        <span class="micro">El paciente dice...</span>
+        <button class="btn-sm" onclick="loadNewPatient()">Nueva frase</button>
+      </div>
+      <div class="patient-text" id="patient-text">Presiona "Nueva frase" para comenzar.</div>
+      <div id="patient-badge" style="margin-top:8px;"></div>
+    </div>
+
+    <label>¿Cómo desafiarías esta afirmación?</label>
+    <textarea id="patient-input" placeholder="Escribe aquí tu intervención como terapeuta..."></textarea>
+    <button class="btn-sm" id="hint-btn" onclick="toggleHint()">Ver pista</button>
+    <div class="hint-box" id="hint-box"></div>
+    <br>
+    <button class="btn" id="patient-btn" onclick="evaluateResponse()" style="margin-top:10px;">Evaluar mi respuesta</button>
+    <div id="patient-response"></div>
+  </div>
+</div>
+
+<script>
+const challenges = [
+  {id:1,cat:'generalizacion',name:'Cuantificadores universales',def:'Palabras que generalizan sin excepción: siempre, nunca, todos, nadie, jamás.',example:'"Siempre me equivoco en todo."',response:'¿Hubo alguna vez que no te equivocaras? ¿En todo, incluso en cosas pequeñas?'},
+  {id:2,cat:'generalizacion',name:'Operadores modales de necesidad',def:'Expresan obligación sin cuestionar el origen: debo, tengo que, hay que.',example:'"Tengo que ser fuerte siempre."',response:'¿Qué pasaría si no fueras fuerte? ¿Qué te impide no serlo?'},
+  {id:3,cat:'generalizacion',name:'Operadores modales de posibilidad',def:'Expresan imposibilidad sin base real: no puedo, es imposible, no soy capaz.',example:'"No puedo hablar en público."',response:'¿Qué te lo impide específicamente? ¿Qué pasaría si lo intentaras?'},
+  {id:4,cat:'generalizacion',name:'Presuposiciones',def:'Afirmaciones que dan por sentado algo no confirmado.',example:'"Cuando me rechacen en la entrevista, ¿qué hago?"',response:'¿Qué te hace pensar que te van a rechazar?'},
+  {id:5,cat:'eliminacion',name:'Omisión simple',def:'Se elimina información clave del sujeto u objeto.',example:'"Estoy asustada."',response:'¿Asustada de qué, específicamente?'},
+  {id:6,cat:'eliminacion',name:'Omisión comparativa',def:'Se compara sin especificar con qué o con quién.',example:'"Sería mejor así."',response:'¿Mejor que qué?'},
+  {id:7,cat:'eliminacion',name:'Índice de referencia no especificado',def:'Se menciona "ellos", "la gente", "todos" sin identificar quién.',example:'"Nadie me entiende."',response:'¿Quién específicamente no te entiende?'},
+  {id:8,cat:'eliminacion',name:'Verbo inespecífico',def:'Verbos que no explican cómo ocurre algo: me ignoran, me afecta, lo hace.',example:'"Me afecta mucho lo que dicen."',response:'¿Cómo exactamente te afecta?'},
+  {id:9,cat:'distorsion',name:'Nominalización',def:'Procesos dinámicos convertidos en sustantivos estáticos: la relación, el fracaso.',example:'"Necesito más comunicación."',response:'¿Comunicarse cómo específicamente? ¿Quién comunicando qué?'},
+  {id:10,cat:'distorsion',name:'Lectura de mente',def:'Creer saber lo que otra persona piensa sin evidencia.',example:'"Sé que mi jefe me tiene mala."',response:'¿Cómo sabes exactamente lo que piensa tu jefe?'},
+  {id:11,cat:'distorsion',name:'Causa-efecto',def:'Creer que algo externo provoca automáticamente un estado interno.',example:'"Me pone de mal humor cuando llega tarde."',response:'¿Cómo exactamente que llegue tarde produce en ti ese estado?'},
+  {id:12,cat:'distorsion',name:'Equivalencia compleja',def:'Dos experiencias distintas tratadas como equivalentes.',example:'"Si no me llama es que no le importo."',response:'¿Qué te hace pensar que no llamar significa no importar?'}
+];
+
+const patientPhrases = [
+  {text:'Siempre arruino todo lo que empieza bien.',cat:'generalizacion',hint:'Cuantificador universal "siempre". Busca la excepción.'},
+  {text:'No puedo cambiar, así soy yo.',cat:'generalizacion',hint:'Operador modal de posibilidad. ¿Qué lo impide específicamente?'},
+  {text:'Tengo que ser perfecta para que me quieran.',cat:'generalizacion',hint:'Operador modal de necesidad. ¿Qué pasaría si no lo fuera?'},
+  {text:'Cuando me rechacen en esa reunión, voy a hundirme.',cat:'generalizacion',hint:'Presuposición: da por hecho el rechazo.'},
+  {text:'Estoy muy decepcionada.',cat:'eliminacion',hint:'Omisión simple. ¿Decepcionada de qué, de quién?'},
+  {text:'Sería mucho mejor no sentir nada.',cat:'eliminacion',hint:'Omisión comparativa. ¿Mejor que qué?'},
+  {text:'Todos me juzgan cuando hablo.',cat:'eliminacion',hint:'Índice de referencia no especificado. ¿Quiénes exactamente?'},
+  {text:'Lo que me dice me destruye.',cat:'eliminacion',hint:'Verbo inespecífico. ¿Cómo exactamente te destruye?'},
+  {text:'Lo que necesito es más claridad en mi vida.',cat:'distorsion',hint:'Nominalización: "claridad". ¿Claridad sobre qué, cómo?'},
+  {text:'Sé que se ríen de mí cuando salgo de la sala.',cat:'distorsion',hint:'Lectura de mente. ¿Cómo sabes lo que hacen cuando no estás?'},
+  {text:'Cuando me critica delante de todos me hace sentir invisible.',cat:'distorsion',hint:'Causa-efecto. ¿Cómo exactamente su crítica produce esa sensación?'},
+  {text:'Si no me escribe es porque no quiere saber nada de mí.',cat:'distorsion',hint:'Equivalencia compleja. Dos hechos tratados como equivalentes.'},
+  {text:'Nunca voy a poder confiar en nadie.',cat:'generalizacion',hint:'Doble cuantificador universal: "nunca" y "nadie".'},
+  {text:'La gente siempre termina decepcionándome.',cat:'eliminacion',hint:'Índice no especificado + cuantificador universal.'},
+  {text:'Necesito más amor en mi vida.',cat:'distorsion',hint:'Nominalización: "amor". ¿Cómo se vería eso específicamente?'},
+  {text:'No puedo decirle lo que siento, sería un error.',cat:'generalizacion',hint:'Operador modal de posibilidad. ¿Qué te lo impide?'}
+];
+
+const SYSTEM_ANALISIS = `Eres un experto en el metamodelo del lenguaje de PNL (Programación Neurolingüística). Tu tarea es analizar textos e identificar con precisión los 12 patrones de violación lingüística, agrupados en tres categorías: Generalización (cuantificadores universales, operadores modales de necesidad, operadores modales de posibilidad, presuposiciones), Eliminación (omisión simple, omisión comparativa, índice de referencia no especificado, verbo inespecífico) y Distorsión (nominalización, lectura de mente, causa-efecto, equivalencia compleja). Para cada patrón detectado indica: (1) la frase exacta donde aparece, (2) el nombre del patrón, (3) por qué es ese patrón, (4) la pregunta de desafío recomendada. Sé preciso, didáctico y conciso. Responde en español.`;
+
+const SYSTEM_EVALUACION = `Eres un supervisor experto en el metamodelo del lenguaje de PNL. Evalúas las intervenciones de terapeutas en formación. Tu feedback es preciso, constructivo y didáctico. Siempre explicas: (1) si la intervención identifica correctamente el patrón lingüístico, (2) si la pregunta de desafío es apropiada y cómo podría mejorarse, (3) una versión alternativa o mejorada del desafío. Al final indica claramente si la intervención fue CORRECTA o INCORRECTA. Sé honesto y específico. Responde en español.`;
+
+let currentPatient = null;
+let scores = { correct: 0, total: 0 };
+let hintVisible = false;
+
+function showSection(name) {
+  ['guia','analiza','paciente'].forEach(s => document.getElementById('sec-'+s).classList.remove('visible'));
+  document.getElementById('sec-'+name).classList.add('visible');
+  document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', ['guia','analiza','paciente'][i] === name));
+}
+
+function filterCat(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderChallenges(cat);
+}
+
+function catBadge(cat) {
+  const map = {generalizacion:['badge-gen','Generalización'],eliminacion:['badge-eli','Eliminación'],distorsion:['badge-dis','Distorsión']};
+  const [cls,label] = map[cat];
+  return `<span class="badge ${cls}">${label}</span>`;
+}
+
+function renderChallenges(filter) {
+  const list = document.getElementById('challenge-list');
+  const cats = filter === 'all' ? ['generalizacion','eliminacion','distorsion'] : [filter];
+  const labels = {generalizacion:'Generalización',eliminacion:'Eliminación',distorsion:'Distorsión'};
+  let html = '';
+  cats.forEach(cat => {
+    html += `<div class="cat-header">${labels[cat]}</div><div class="card">`;
+    challenges.filter(c => c.cat === cat).forEach(c => {
+      html += `<div class="challenge-row">
+        <div class="ch-number">${c.id}</div>
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px;">
+            <span class="ch-name">${c.name}</span>${catBadge(c.cat)}
+          </div>
+          <div class="ch-def">${c.def}</div>
+          <div class="ch-example">${c.example}</div>
+          <div class="ch-response">→ ${c.response}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  list.innerHTML = html;
+}
+
+function loadNewPatient() {
+  const idx = Math.floor(Math.random() * patientPhrases.length);
+  currentPatient = patientPhrases[idx];
+  document.getElementById('patient-text').textContent = currentPatient.text;
+  document.getElementById('patient-badge').innerHTML = catBadge(currentPatient.cat);
+  document.getElementById('patient-input').value = '';
+  document.getElementById('patient-response').innerHTML = '';
+  document.getElementById('hint-box').style.display = 'none';
+  document.getElementById('hint-box').textContent = currentPatient.hint;
+  document.getElementById('hint-btn').textContent = 'Ver pista';
+  hintVisible = false;
+}
+
+function toggleHint() {
+  hintVisible = !hintVisible;
+  document.getElementById('hint-box').style.display = hintVisible ? 'block' : 'none';
+  document.getElementById('hint-btn').textContent = hintVisible ? 'Ocultar pista' : 'Ver pista';
+}
+
+async function callAPI(system, userMessage, btnId, loadingText) {
+  const btn = document.getElementById(btnId);
+  const original = btn.innerHTML;
+  btn.disabled = true;
+  btn.innerHTML = `<span class="spinner"></span>${loadingText}`;
+
+  try {
+    const res = await fetch('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ system, userMessage })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Error desconocido');
+    return data.reply;
+  } catch(e) {
+    return null;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = original;
+  }
+}
+
+async function analyzeText() {
+  const text = document.getElementById('analyze-input').value.trim();
+  if (!text) return;
+  const reply = await callAPI(
+    SYSTEM_ANALISIS,
+    `Analiza este texto e identifica todos los patrones del metamodelo del lenguaje presentes:\n\n"${text}"`,
+    'analyze-btn',
+    'Analizando...'
+  );
+  const div = document.getElementById('analyze-response');
+  if (reply) {
+    div.innerHTML = `<div class="response-card"><div class="response-label">Análisis del metamodelo</div><div class="response-text">${reply}</div></div>`;
+  } else {
+    div.innerHTML = `<div class="response-card"><div class="response-text" style="color:red">Error al conectar con la API.</div></div>`;
+  }
+}
+
+async function evaluateResponse() {
+  const userResp = document.getElementById('patient-input').value.trim();
+  if (!userResp || !currentPatient) return;
+
+  const reply = await callAPI(
+    SYSTEM_EVALUACION,
+    `El paciente dijo: "${currentPatient.text}"\nEl patrón lingüístico presente es: ${currentPatient.hint}\nEl terapeuta respondió: "${userResp}"\n\nEvalúa si esta intervención es correcta y efectiva como desafío del metamodelo.`,
+    'patient-btn',
+    'Evaluando...'
+  );
+
+  const div = document.getElementById('patient-response');
+  if (reply) {
+    const isCorrect = /correc/i.test(reply) && !/incorrec/i.test(reply);
+    scores.total++;
+    if (isCorrect) scores.correct++;
+    updateScores();
+    div.innerHTML = `<div class="response-card"><div class="response-label">Feedback del supervisor</div><div class="response-text">${reply}</div></div>`;
+  } else {
+    div.innerHTML = `<div class="response-card"><div class="response-text" style="color:red">Error al conectar con la API.</div></div>`;
+  }
+}
+
+function updateScores() {
+  document.getElementById('score-correct').textContent = scores.correct;
+  document.getElementById('score-total').textContent = scores.total;
+  const pct = scores.total > 0 ? Math.round((scores.correct / scores.total) * 100) + '%' : '–';
+  document.getElementById('score-pct').textContent = pct;
+}
+
+renderChallenges('all');
+</script>
+</body>
+</html>
